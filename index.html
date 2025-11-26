@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lua Godmode Script Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .option-group h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            user-select: none;
+            color: #495057;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .output {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .output.show {
+            display: block;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-title {
+            color: #61dafb;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: #61dafb;
+            color: #1e1e1e;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #4fc3dc;
+        }
+
+        .copy-btn.copied {
+            background: #52c41a;
+            color: white;
+        }
+
+        pre {
+            margin: 0;
+            overflow-x: auto;
+        }
+
+        code {
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .keyword { color: #569cd6; }
+        .function { color: #dcdcaa; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; }
+        .number { color: #b5cea8; }
+        .variable { color: #9cdcfe; }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Lua Godmode Script</h1>
+        <p class="subtitle">สร้าง Lua Script สำหรับการปรับแต่งเกม (Educational Purpose)</p>
+
+        <div class="options">
+            <div class="option-group">
+                <h3>⚔️ Combat Features</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="godmode" checked>
+                    <label for="godmode">Godmode (ไม่ตาย)</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="infiniteHealth" checked>
+                    <label for="infiniteHealth">Infinite Health</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="infiniteAmmo">
+                    <label for="infiniteAmmo">Infinite Ammo</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="oneHitKill">
+                    <label for="oneHitKill">One Hit Kill</label>
+                </div>
+            </div>
+
+            <div class="option-group">
+                <h3>🏃 Movement Features</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="speedBoost">
+                    <label for="speedBoost">Speed Boost</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="noClip">
+                    <label for="noClip">NoClip (เดินทะลุ)</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="jumpBoost">
+                    <label for="jumpBoost">Jump Boost</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="flyMode">
+                    <label for="flyMode">Fly Mode</label>
+                </div>
+            </div>
+
+            <div class="option-group">
+                <h3>💰 Resources</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="infiniteMoney">
+                    <label for="infiniteMoney">Infinite Money</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="infiniteStamina">
+                    <label for="infiniteStamina">Infinite Stamina</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="infiniteMana">
+                    <label for="infiniteMana">Infinite Mana/Energy</label>
+                </div>
+            </div>
+
+            <div class="option-group">
+                <h3>⚙️ Settings</h3>
+                <div class="input-group">
+                    <label for="playerName">Player Name</label>
+                    <input type="text" id="playerName" placeholder="LocalPlayer" value="LocalPlayer">
+                </div>
+                <div class="input-group">
+                    <label for="speedMultiplier">Speed Multiplier</label>
+                    <input type="number" id="speedMultiplier" min="1" max="10" value="2">
+                </div>
+                <div class="input-group">
+                    <label for="gameEngine">Game Engine</label>
+                    <select id="gameEngine">
+                        <option value="generic">Generic</option>
+                        <option value="roblox">Roblox</option>
+                        <option value="gmod">Garry's Mod</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateScript()">🚀 Generate Script</button>
+
+        <div class="output" id="output">
+            <div class="output-header">
+                <span class="output-title">📄 Generated Lua Script</span>
+                <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
+            </div>
+            <pre><code id="scriptCode"></code></pre>
+        </div>
+    </div>
+
+    <script>
+        function generateScript() {
+            const options = {
+                godmode: document.getElementById('godmode').checked,
+                infiniteHealth: document.getElementById('infiniteHealth').checked,
+                infiniteAmmo: document.getElementById('infiniteAmmo').checked,
+                oneHitKill: document.getElementById('oneHitKill').checked,
+                speedBoost: document.getElementById('speedBoost').checked,
+                noClip: document.getElementById('noClip').checked,
+                jumpBoost: document.getElementById('jumpBoost').checked,
+                flyMode: document.getElementById('flyMode').checked,
+                infiniteMoney: document.getElementById('infiniteMoney').checked,
+                infiniteStamina: document.getElementById('infiniteStamina').checked,
+                infiniteMana: document.getElementById('infiniteMana').checked,
+                playerName: document.getElementById('playerName').value || 'LocalPlayer',
+                speedMultiplier: document.getElementById('speedMultiplier').value || 2,
+                gameEngine: document.getElementById('gameEngine').value
+            };
+
+            let script = generateLuaScript(options);
+            displayScript(script);
+        }
+
+        function generateLuaScript(opts) {
+            let script = `-- Lua Godmode Script Generator
+-- Generated: ${new Date().toLocaleString('th-TH')}
+-- Engine: ${opts.gameEngine.toUpperCase()}
+-- WARNING: For educational purposes only!
+
+`;
+
+            script += `-- Configuration\n`;
+            script += `local config = {\n`;
+            script += `    playerName = "${opts.playerName}",\n`;
+            script += `    speedMultiplier = ${opts.speedMultiplier},\n`;
+            script += `    updateInterval = 0.1,\n`;
+            script += `    enabled = true\n`;
+            script += `}\n\n`;
+
+            script += `-- Global Variables\n`;
+            script += `local player = nil\n`;
+            script += `local character = nil\n`;
+            script += `local humanoid = nil\n`;
+            script += `local running = false\n\n`;
+
+            script += `-- Utility Functions\n`;
+            script += `local function getPlayer()\n`;
+            if (opts.gameEngine === 'roblox') {
+                script += `    return game.Players.LocalPlayer\n`;
+            } else {
+                script += `    return ${opts.playerName}\n`;
+            }
+            script += `end\n\n`;
+
+            script += `local function getCharacter()\n`;
+            if (opts.gameEngine === 'roblox') {
+                script += `    local plr = getPlayer()\n`;
+                script += `    return plr and plr.Character\n`;
+            } else {
+                script += `    return player\n`;
+            }
+            script += `end\n\n`;
+
+            script += `local function getHumanoid()\n`;
+            if (opts.gameEngine === 'roblox') {
+                script += `    local char = getCharacter()\n`;
+                script += `    return char and char:FindFirstChildOfClass("Humanoid")\n`;
+            } else {
+                script += `    return character\n`;
+            }
+            script += `end\n\n`;
+
+            // Godmode
+            if (opts.godmode) {
+                script += `-- Godmode Function\n`;
+                script += `local function enableGodmode()\n`;
+                script += `    local hum = getHumanoid()\n`;
+                script += `    if hum then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        hum.MaxHealth = math.huge\n`;
+                    script += `        hum.Health = math.huge\n`;
+                } else {
+                    script += `        hum:SetHealth(999999)\n`;
+                    script += `        hum:SetMaxHealth(999999)\n`;
+                }
+                script += `        print("[GODMODE] Enabled - You are invincible!")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Infinite Health
+            if (opts.infiniteHealth) {
+                script += `-- Infinite Health Monitor\n`;
+                script += `local function monitorHealth()\n`;
+                script += `    local hum = getHumanoid()\n`;
+                script += `    if hum then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        if hum.Health < hum.MaxHealth then\n`;
+                    script += `            hum.Health = hum.MaxHealth\n`;
+                    script += `        end\n`;
+                } else {
+                    script += `        hum:SetHealth(hum:GetMaxHealth())\n`;
+                }
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Speed Boost
+            if (opts.speedBoost) {
+                script += `-- Speed Boost Function\n`;
+                script += `local function enableSpeedBoost()\n`;
+                script += `    local hum = getHumanoid()\n`;
+                script += `    if hum then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        hum.WalkSpeed = 16 * ${opts.speedMultiplier}\n`;
+                } else {
+                    script += `        hum:SetWalkSpeed(hum:GetWalkSpeed() * ${opts.speedMultiplier})\n`;
+                }
+                script += `        print("[SPEED BOOST] Speed multiplier: ${opts.speedMultiplier}x")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Jump Boost
+            if (opts.jumpBoost) {
+                script += `-- Jump Boost Function\n`;
+                script += `local function enableJumpBoost()\n`;
+                script += `    local hum = getHumanoid()\n`;
+                script += `    if hum then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        hum.JumpPower = 50 * ${opts.speedMultiplier}\n`;
+                } else {
+                    script += `        hum:SetJumpPower(50 * ${opts.speedMultiplier})\n`;
+                }
+                script += `        print("[JUMP BOOST] Jump power increased!")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // NoClip
+            if (opts.noClip) {
+                script += `-- NoClip Function\n`;
+                script += `local function enableNoClip()\n`;
+                script += `    local char = getCharacter()\n`;
+                script += `    if char then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        for _, part in pairs(char:GetDescendants()) do\n`;
+                    script += `            if part:IsA("BasePart") then\n`;
+                    script += `                part.CanCollide = false\n`;
+                    script += `            end\n`;
+                    script += `        end\n`;
+                } else {
+                    script += `        char:SetCollisionGroup("nocollide")\n`;
+                }
+                script += `        print("[NOCLIP] Enabled - Walk through walls!")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Fly Mode
+            if (opts.flyMode) {
+                script += `-- Fly Mode Function\n`;
+                script += `local flyEnabled = false\n`;
+                script += `local function toggleFly()\n`;
+                script += `    flyEnabled = not flyEnabled\n`;
+                script += `    local char = getCharacter()\n`;
+                script += `    if char and flyEnabled then\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `        local bodyVelocity = Instance.new("BodyVelocity")\n`;
+                    script += `        bodyVelocity.Velocity = Vector3.new(0, 50, 0)\n`;
+                    script += `        bodyVelocity.MaxForce = Vector3.new(0, math.huge, 0)\n`;
+                    script += `        bodyVelocity.Parent = char.HumanoidRootPart\n`;
+                } else {
+                    script += `        char:SetGravity(0)\n`;
+                }
+                script += `        print("[FLY MODE] Enabled - Use WASD to fly!")\n`;
+                script += `    else\n`;
+                script += `        print("[FLY MODE] Disabled")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Infinite Resources
+            if (opts.infiniteMoney || opts.infiniteStamina || opts.infiniteMana) {
+                script += `-- Infinite Resources\n`;
+                script += `local function setInfiniteResources()\n`;
+                if (opts.infiniteMoney) {
+                    script += `    -- Infinite Money\n`;
+                    script += `    local stats = player:FindFirstChild("leaderstats")\n`;
+                    script += `    if stats and stats:FindFirstChild("Money") then\n`;
+                    script += `        stats.Money.Value = 999999999\n`;
+                    script += `        print("[MONEY] Set to infinite!")\n`;
+                    script += `    end\n\n`;
+                }
+                if (opts.infiniteStamina) {
+                    script += `    -- Infinite Stamina\n`;
+                    script += `    local hum = getHumanoid()\n`;
+                    script += `    if hum and hum:FindFirstChild("Stamina") then\n`;
+                    script += `        hum.Stamina.Value = 999999\n`;
+                    script += `        print("[STAMINA] Set to infinite!")\n`;
+                    script += `    end\n\n`;
+                }
+                if (opts.infiniteMana) {
+                    script += `    -- Infinite Mana/Energy\n`;
+                    script += `    local hum = getHumanoid()\n`;
+                    script += `    if hum and hum:FindFirstChild("Mana") then\n`;
+                    script += `        hum.Mana.Value = 999999\n`;
+                    script += `        print("[MANA] Set to infinite!")\n`;
+                    script += `    end\n`;
+                }
+                script += `end\n\n`;
+            }
+
+            // Infinite Ammo
+            if (opts.infiniteAmmo) {
+                script += `-- Infinite Ammo\n`;
+                script += `local function enableInfiniteAmmo()\n`;
+                script += `    local char = getCharacter()\n`;
+                script += `    if char then\n`;
+                script += `        for _, tool in pairs(char:GetChildren()) do\n`;
+                script += `            if tool:IsA("Tool") and tool:FindFirstChild("Ammo") then\n`;
+                script += `                tool.Ammo.Value = 999999\n`;
+                script += `            end\n`;
+                script += `        end\n`;
+                script += `        print("[AMMO] Infinite ammo enabled!")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // One Hit Kill
+            if (opts.oneHitKill) {
+                script += `-- One Hit Kill\n`;
+                script += `local function enableOneHitKill()\n`;
+                script += `    local char = getCharacter()\n`;
+                script += `    if char then\n`;
+                script += `        for _, tool in pairs(char:GetChildren()) do\n`;
+                script += `            if tool:IsA("Tool") and tool:FindFirstChild("Damage") then\n`;
+                script += `                tool.Damage.Value = 999999\n`;
+                script += `            end\n`;
+                script += `        end\n`;
+                script += `        print("[ONE HIT KILL] Enabled!")\n`;
+                script += `    end\n`;
+                script += `end\n\n`;
+            }
+
+            // Main Loop
+            script += `-- Main Loop\n`;
+            script += `local function mainLoop()\n`;
+            script += `    while config.enabled do\n`;
+            script += `        player = getPlayer()\n`;
+            script += `        character = getCharacter()\n`;
+            script += `        humanoid = getHumanoid()\n\n`;
+
+            if (opts.infiniteHealth) {
+                script += `        monitorHealth()\n`;
+            }
+            if (opts.noClip) {
+                script += `        enableNoClip()\n`;
+            }
+            if (opts.infiniteAmmo) {
+                script += `        enableInfiniteAmmo()\n`;
+            }
+
+            if (opts.gameEngine === 'roblox') {
+                script += `        wait(config.updateInterval)\n`;
+            } else {
+                script += `        sleep(config.updateInterval)\n`;
+            }
+            script += `    end\n`;
+            script += `end\n\n`;
+
+            // Initialization
+            script += `-- Initialize Script\n`;
+            script += `local function initialize()\n`;
+            script += `    print("==================================")\n`;
+            script += `    print("   LUA GODMODE SCRIPT LOADED")\n`;
+            script += `    print("==================================")\n`;
+            script += `    print("Player: " .. config.playerName)\n`;
+            script += `    print("Engine: ${opts.gameEngine.toUpperCase()}")\n`;
+            script += `    print("----------------------------------")\n`;
+            script += `    print("Enabled Features:")\n`;
+
+            if (opts.godmode) script += `    print("  ✓ Godmode")\n`;
+            if (opts.infiniteHealth) script += `    print("  ✓ Infinite Health")\n`;
+            if (opts.infiniteAmmo) script += `    print("  ✓ Infinite Ammo")\n`;
+            if (opts.oneHitKill) script += `    print("  ✓ One Hit Kill")\n`;
+            if (opts.speedBoost) script += `    print("  ✓ Speed Boost")\n`;
+            if (opts.noClip) script += `    print("  ✓ NoClip")\n`;
+            if (opts.jumpBoost) script += `    print("  ✓ Jump Boost")\n`;
+            if (opts.flyMode) script += `    print("  ✓ Fly Mode")\n`;
+            if (opts.infiniteMoney) script += `    print("  ✓ Infinite Money")\n`;
+            if (opts.infiniteStamina) script += `    print("  ✓ Infinite Stamina")\n`;
+            if (opts.infiniteMana) script += `    print("  ✓ Infinite Mana")\n`;
+
+            script += `    print("==================================")\n\n`;
+
+            if (opts.godmode) script += `    enableGodmode()\n`;
+            if (opts.speedBoost) script += `    enableSpeedBoost()\n`;
+            if (opts.jumpBoost) script += `    enableJumpBoost()\n`;
+            if (opts.infiniteMoney || opts.infiniteStamina || opts.infiniteMana) {
+                script += `    setInfiniteResources()\n`;
+            }
+            if (opts.oneHitKill) script += `    enableOneHitKill()\n`;
+
+            script += `\n    -- Start main loop\n`;
+            if (opts.gameEngine === 'roblox') {
+                script += `    spawn(mainLoop)\n`;
+            } else {
+                script += `    coroutine.wrap(mainLoop)()\n`;
+            }
+            script += `end\n\n`;
+
+            // Key bindings
+            if (opts.flyMode) {
+                script += `-- Key Bindings\n`;
+                if (opts.gameEngine === 'roblox') {
+                    script += `local UserInputService = game:GetService("UserInputService")\n`;
+                    script += `UserInputService.InputBegan:Connect(function(input, gameProcessed)\n`;
+                    script += `    if not gameProcessed then\n`;
+                    script += `        if input.KeyCode == Enum.KeyCode.F then\n`;
+                    script += `            toggleFly()\n`;
+                    script += `        end\n`;
+                    script += `    end\n`;
+                    script += `end)\n\n`;
+                }
+            }
+
+            script += `-- Run Script\n`;
+            script += `initialize()\n`;
+            script += `print("[STATUS] Script is now running!")\n`;
+            script += `print("[TIP] Press F to toggle fly mode (if enabled)")\n`;
+
+            return script;
+        }
+
+        function displayScript(script) {
+            const output = document.getElementById('output');
+            const code = document.getElementById('scriptCode');
+
+            // Syntax highlighting
+            const highlighted = script
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\b(local|function|end|if|then|else|elseif|while|do|for|in|return|true|false|nil|and|or|not|repeat|until)\b/g, '<span class="keyword">$1</span>')
+                .replace(/\b(print|pairs|ipairs|spawn|wait|sleep|coroutine|math|game|Instance|Vector3)\b/g, '<span class="function">$1</span>')
+                .replace(/"([^"]*)"/g, '<span class="string">"$1"</span>')
+                .replace(/--([^\n]*)/g, '<span class="comment">--$1</span>')
+                .replace(/\b(\d+\.?\d*)\b/g, '<span class="number">$1</span>');
+
+            code.innerHTML = highlighted;
+            output.classList.add('show');
+            output.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const code = document.getElementById('scriptCode');
+            const text = code.innerText;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Generate default script on load
+        window.addEventListener('load', () => {
+            generateScript();
+        });
+    </script>
+</body>
+</html>
